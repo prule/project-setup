@@ -17,12 +17,13 @@ The critical property: **the docs, the skills, and the templates must agree.** A
 Always use the `./run` script rather than invoking `pip`/`mkdocs` directly (this is itself a playbook rule — see `skills/vssw-run-script/`):
 
 ```bash
-./run setup    # pip install mkdocs-material
-./run serve    # live-reload server at http://127.0.0.1:8000
+./run setup    # pip install mkdocs-material into .venv
+./run dev      # live-reload server at http://127.0.0.1:8000
 ./run build    # static site into site/
+./run verify   # strict build: fails on broken links, nav and warnings
 ```
 
-There is no test suite; `npm test` is an unimplemented stub. Verification is: does `./run serve` render, and does the nav resolve.
+There is no test suite beyond `./run verify` (`./run test` is the same strict build); `npm test` is an unimplemented stub. Also check that `./run dev` renders the pages you changed.
 
 Skills are installed either globally or per project:
 

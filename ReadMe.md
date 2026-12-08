@@ -18,7 +18,7 @@ If you are contributing to the playbook and want to preview your changes locally
    ```
 2. Start the local server:
    ```bash
-   ./run serve
+   ./run dev
    ```
 3. Open `http://127.0.0.1:8000` in your browser.
 

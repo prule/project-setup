@@ -15,9 +15,11 @@ We do not commit secrets to Git.
 2. Ask your team lead or check our secure vault (e.g., 1Password / AWS Secrets Manager) for the required local development keys.
 
 ## 3. Project Commands
-The project's `CLAUDE.md` lists the commands to set up, run, test and build it. Some projects wrap them in a `./run` script at the root; if yours has one, use it, for example:
-- `./run db:up` - Starts the local Docker containers (PostgreSQL, etc.).
-- `./run backend:start` - Boots the backend server.
-- `./run frontend:start` - Installs `pnpm` dependencies and starts the Vite dev server.
+Every project has a `./run` script at its root with the same tasks, whatever the stack:
+- `./run setup` - Installs the pinned tools and dependencies and turns on the git hooks.
+- `./run dev` - Starts the app locally.
+- `./run build` - Builds what ships.
+- `./run test` - Formats, lints and runs the unit tests.
+- `./run verify` - The done-check that the pre-push hook and CI run.
 
-If you forget a command, run `./run help` where the script exists, or read `CLAUDE.md`.
+Project-specific tasks, such as `./run mocks`, come after these. If you forget one, run `./run help`.

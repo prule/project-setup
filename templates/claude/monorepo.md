@@ -32,8 +32,10 @@ merge, definition of done — are in the Playbook.
 
 ```bash
 ./run setup       # <verify every command before committing this file>
-./run serve
+./run dev
 ./run build
+./run test
+./run verify
 ```
 
 ## Gotchas
