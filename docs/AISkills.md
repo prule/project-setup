@@ -9,7 +9,7 @@ By installing these skills into your local AI environment, your AI coding assist
 1. **`vssw-generate-db-migration`**: Generates zero-downtime migrations in the project's own tool (Supabase CLI with Row Level Security, or Flyway for Spring), using Expand and Contract.
 2. **`vssw-scaffold-idempotent-api`**: Forces the AI to generate REST endpoints that validate `Idempotency-Key` headers, format errors using RFC 9457 Problem Details, and return HATEOAS links.
 3. **`vssw-scaffold-hateoas-feature-flag`**: For a Spring Boot REST backend, instructs the AI to build backend feature flag checks that inject HATEOAS links, and frontend components that render conditionally based on those links.
-4. **`vssw-run-script`**: In a repo with a `./run` script, instructs the AI to use it for setting up, serving, or building the project rather than the tools it wraps.
+4. **`vssw-run-script`**: Instructs the AI to use the repo's `./run` script and its standard tasks (`setup`, `dev`, `build`, `test`, `verify`) rather than the tools it wraps.
 5. **`vssw-integrate-google-form`**: Intercepts requests for feedback, support, survey, waitlist or email-capture forms and implements a native form posting to a Google Form instead of a custom database, sending only the data the form needs.
 6. **`vssw-setup-git-hooks`**: Sets up formatting on commit — Husky and lint-staged where the repo has a `package.json`, a native `core.hooksPath` hook in a JVM-only repo — plus the CI check behind it.
 7. **`vssw-audit-project-compliance`**: Audits the project against the engineering constitution and Playbook standards, distinguishing recorded deviations from unrecorded ones and ordering failures by consequence.

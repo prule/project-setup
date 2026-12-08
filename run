@@ -1,38 +1,35 @@
 #!/usr/bin/env bash
-
-set -e
-
-function print_help {
-    echo "Usage: ./run [command]"
-    echo ""
-    echo "Commands:"
-    echo "  setup    - Installs mkdocs-material, pinned in requirements.txt, into .venv"
-    echo "  serve    - Starts the local live-reloading development server"
-    echo "  build    - Builds the static site for production into the site/ directory"
-    echo "  help     - Shows this help message"
-}
+# Project tasks: ./run <task>
+#
+#   setup    install mkdocs-material, pinned in requirements.txt, into .venv
+#   dev      live-reloading site at http://127.0.0.1:8000
+#   build    static site into site/
+#   test     build the site strictly: fails on broken links, nav and warnings
+#   verify   the done-check: same as test
+set -euo pipefail
+cd "$(dirname "$0")"
 
 # The pinned .venv copy from ./run setup, else an mkdocs already on PATH.
-function mkdocs_bin {
-    if [ -x .venv/bin/mkdocs ]; then echo .venv/bin/mkdocs; else echo mkdocs; fi
+mkdocs_bin() {
+  if [ -x .venv/bin/mkdocs ]; then echo .venv/bin/mkdocs; else echo mkdocs; fi
 }
 
-case "$1" in
-    setup)
-        echo "Installing MkDocs dependencies into .venv..."
-        # A venv, not a global pip install: Ubuntu's python3 refuses that (PEP 668).
-        python3 -m venv .venv
-        .venv/bin/pip install --quiet -r requirements.txt
-        ;;
-    serve)
-        echo "Starting MkDocs local server..."
-        "$(mkdocs_bin)" serve
-        ;;
-    build)
-        echo "Building static site..."
-        "$(mkdocs_bin)" build
-        ;;
-    help|*)
-        print_help
-        ;;
+task="${1:-help}"
+[ $# -gt 0 ] && shift
+
+case "$task" in
+  setup)
+    # A venv, not a global pip install: Ubuntu's python3 refuses that (PEP 668).
+    python3 -m venv .venv
+    .venv/bin/pip install --quiet -r requirements.txt
+    ;;
+  dev) "$(mkdocs_bin)" serve "$@" ;;
+  build) "$(mkdocs_bin)" build "$@" ;;
+  test | verify) "$(mkdocs_bin)" build --strict ;;
+  help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *)
+    echo "unknown task: $task" >&2
+    "$0" help >&2
+    exit 2
+    ;;
 esac
