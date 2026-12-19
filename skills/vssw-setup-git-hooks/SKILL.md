@@ -9,7 +9,7 @@ description: >
 
 # Setup Git Hooks Skill
 
-Full standards: `docs/constitution/technologies/formatting.md`.
+Full standards: the **format** role in `docs/rules/rules/core.md` and in the stack file.
 
 ## 1. Pick the runner
 
@@ -103,7 +103,7 @@ Pin formatter versions in the version catalog — an unpinned formatter reformat
 - Commit an `.editorconfig` so editors agree before a formatter runs.
 - Keep lint to correctness rules so it never fights the formatter: oxlint's `correctness` category has no style rules (an ESLint setup needs `eslint-config-prettier`).
 - Do the initial mass reformat as its own commit, and add its SHA to `.git-blame-ignore-revs` so `git blame` stays useful.
-- Exclude generated code and vendored files (`docs/constitution/`) from formatting.
+- Exclude generated code and vendored files (`docs/rules/`) from formatting.
 
 ## Smells
 A `package.json` in a JVM-only repo that exists only for Husky, `git add .` in a hook, a lint-staged entry passing file names to Gradle, an unpinned `husky`, a hook with no CI check behind it.

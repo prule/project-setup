@@ -4,15 +4,20 @@ Starting point for a frontend project's `CLAUDE.md`. Fill the placeholders and d
 
 ## Conventions
 
-Follow the engineering constitution, vendored at `docs/constitution/`:
+Follow the engineering rules, vendored at `docs/rules/` and loaded here. Remove a
+line that does not apply (`docs/rules/README.md` says which do).
 
-- `principles/README.md` — universal, apply always
-- `patterns/README.md` — conditional, check "when not to use this"
-- `technologies/README.md` — the default stack
-- `documentation/README.md` — what to document, and where
+@docs/rules/rules/core.md
+@docs/rules/rules/security.md
+@docs/rules/rules/operations.md
+@docs/rules/rules/testing.md
+@docs/rules/rules/docs.md
+@docs/rules/rules/stack.md
+@docs/rules/rules/subsystems.md
+@docs/rules/rules/web.md
+@docs/rules/rules/app.md
 
-Read the four index files at the start of a task. Open individual files when a
-decision turns on them. Say so before deviating. Never edit the vendored copy —
+Say so before deviating. Never edit the vendored copy —
 change it upstream and pull.
 
 The stack, PWA setup, local-first storage, accessibility, resilience, testing and
@@ -33,7 +38,7 @@ pnpm test:coverage  # unit, with the lcov report sonar-check reads
 pnpm test:e2e       # Playwright, Serenity/JS Screenplay
 pnpm lint           # oxlint
 pnpm format
-sonar-check         # last: the SonarQube quality gate (quality-gates.md)
+sonar-check         # last: the SonarQube quality gate (core.md)
 ```
 
 ## Gotchas

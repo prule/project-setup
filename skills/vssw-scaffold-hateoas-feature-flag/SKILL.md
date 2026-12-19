@@ -9,7 +9,7 @@ description: >
 
 # Scaffold HATEOAS Feature Flag Skill
 
-The rule: **feature flags are links** (`docs/constitution/technologies/spring-boot-api.md`). The backend is the only place a flag is evaluated; no flag logic ships to the browser.
+The rule: **feature flags are links** (`docs/rules/rules/jvm.md`). The backend is the only place a flag is evaluated; no flag logic ships to the browser.
 
 ## 1. Backend
 Evaluate the flag where the resource's links are built, alongside the permission checks — a flag is one more reason a link is present or absent.

@@ -12,10 +12,10 @@ By installing these skills into your local AI environment, your AI coding assist
 4. **`vssw-run-script`**: Instructs the AI to use the repo's `./run` script and its standard tasks (`setup`, `dev`, `build`, `test`, `verify`) rather than the tools it wraps.
 5. **`vssw-integrate-google-form`**: Intercepts requests for feedback, support, survey, waitlist or email-capture forms and implements a native form posting to a Google Form instead of a custom database, sending only the data the form needs.
 6. **`vssw-setup-git-hooks`**: Sets up formatting on commit — Husky and lint-staged where the repo has a `package.json`, a native `core.hooksPath` hook in a JVM-only repo — plus the CI check behind it.
-7. **`vssw-audit-project-compliance`**: Audits the project against the engineering constitution and Playbook standards, distinguishing recorded deviations from unrecorded ones and ordering failures by consequence.
+7. **`vssw-audit-project-compliance`**: Audits the project against the [engineering rules](https://github.com/prule/engineering-rules) and Playbook standards, distinguishing recorded deviations from unrecorded ones and ordering failures by consequence.
 8. **`vssw-scaffold-playwright-screenplay-test`**: Scaffolds an end-to-end test using Playwright with the Serenity/JS Screenplay pattern, as required by our [Testing Strategy](constitution/patterns/testing-strategy.md).
 
-9. **`vssw-bootstrap-project`**: Takes an empty folder to a project ready for spec-driven work — git, OpenSpec, the engineering constitution vendored as a subtree, a wired `openspec/config.yaml` and a `CLAUDE.md`.
+9. **`vssw-bootstrap-project`**: Takes an empty folder to a project ready for spec-driven work — git, OpenSpec, the [engineering rules](https://github.com/prule/engineering-rules) vendored as a subtree, a wired `openspec/config.yaml` and a `CLAUDE.md`.
 
 ## Installation
 

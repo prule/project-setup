@@ -18,7 +18,7 @@ Tell the user you are using a Google Form, and that they need to create it, link
 Never show the Google Form itself (no iframe, no new tab). Build a React form with the app's design system: a dialog with a message box and optional email for **feedback**; one email field and a "Notify me" button for **register interest**, with native email validation.
 
 ## 3. Send only what the form needs
-`docs/constitution/principles/least-privilege.md` applies to data too. Send the message and, if the user typed it, their email. Add context (`currentUrl`, `appVersion`) only if the user asked for it, and never an account id or other personal data without a privacy note next to the form saying it goes to Google.
+For in-app feedback, `docs/rules/rules/app.md` decides the fields. Otherwise send the message and, if the user typed it, their email. Add context (`currentUrl`, `appVersion`) only if the user asked for it, and never an account id or other personal data without a privacy note next to the form saying it goes to Google.
 
 ## 4. Submit with a `no-cors` POST
 ```typescript

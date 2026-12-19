@@ -4,15 +4,19 @@ Starting point for a backend service's `CLAUDE.md`. Fill the placeholders and de
 
 ## Conventions
 
-Follow the engineering constitution, vendored at `docs/constitution/`:
+Follow the engineering rules, vendored at `docs/rules/` and loaded here. Remove a
+line that does not apply (`docs/rules/README.md` says which do).
 
-- `principles/README.md` — universal, apply always
-- `patterns/README.md` — conditional, check "when not to use this"
-- `technologies/README.md` — the default stack
-- `documentation/README.md` — what to document, and where
+@docs/rules/rules/core.md
+@docs/rules/rules/security.md
+@docs/rules/rules/operations.md
+@docs/rules/rules/testing.md
+@docs/rules/rules/docs.md
+@docs/rules/rules/subsystems.md
+@docs/rules/rules/data.md
+@docs/rules/rules/jvm.md
 
-Read the four index files at the start of a task. Open individual files when a
-decision turns on them. Say so before deviating. Never edit the vendored copy —
+Say so before deviating. Never edit the vendored copy —
 change it upstream and pull.
 
 The stack, architecture, API conventions, persistence, testing and operations
@@ -32,7 +36,7 @@ is specific to *this* service.
 ./gradlew spotlessApply           # format
 ./gradlew detekt                  # lint
 ./gradlew test jacocoTestReport   # tests, with the coverage report sonar-check reads
-sonar-check                       # last: the SonarQube quality gate (quality-gates.md)
+sonar-check                       # last: the SonarQube quality gate (core.md)
 ```
 
 ## Gotchas

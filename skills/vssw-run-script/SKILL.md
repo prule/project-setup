@@ -9,7 +9,7 @@ description: >
 
 # Run Script Skill
 
-Every project has a `./run` script at its root with the same tasks, so nobody has to remember whether a repo uses pnpm, Gradle, SwiftPM or mkdocs. The standard is the constitution's `technologies/run-script.md`.
+Every project has a `./run` script at its root with the same tasks, so nobody has to remember whether a repo uses pnpm, Gradle, SwiftPM or mkdocs. The standard is in `docs/rules/rules/core.md`, under "Every repo".
 
 ## 1. Check first
 ```sh

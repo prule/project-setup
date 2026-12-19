@@ -8,13 +8,13 @@ description: >
 
 # Scaffold Idempotent API Skill
 
-House REST conventions. Full rules: `docs/constitution/technologies/spring-boot-api.md`.
+House REST conventions. Full rules: `docs/rules/rules/jvm.md`. Idempotency, error mapping and links are subsystems: read `docs/rules/rules/subsystems.md`, and use the project's existing one (`docs/subsystems.md`) before building.
 
 **Contract first.** Write or update `openapi.yaml` before the code, generate the server interface, then implement it. Never annotate a controller and let a spec fall out of it.
 
-## 1. Idempotency keys — unsafe POSTs only
+## 1. Idempotency keys — every POST
 
-`PUT` and `DELETE` are idempotent by definition, and `GET` is safe. **Only `POST` needs a key**, and only where a duplicate would do real damage (payments, orders, anything that charges, ships or notifies). Do not put an `Idempotency-Key` requirement on `PUT`/`PATCH` — it is ceremony that buys nothing.
+`PUT` and `DELETE` are idempotent by definition, and `GET` is safe. **Only `POST` needs a key**, and every `POST` takes one unless a repeat is harmless; then mark it `x-idempotency-exempt` with the reason in `openapi.yaml`. Updates are protected by `ETag` and `If-Match` instead (`412` when it does not match). Do not put an `Idempotency-Key` requirement on `PUT`/`PATCH` — it is ceremony that buys nothing.
 
 Client sends `Idempotency-Key: <uuid>`. Server behaviour:
 
@@ -23,6 +23,7 @@ Client sends `Idempotency-Key: <uuid>`. Server behaviour:
 | New | Process, store key → response, return it |
 | Already completed | Return the **stored** response. Do not re-execute. |
 | Still in flight | `409 Conflict` |
+| Reused with a different body | `422 Unprocessable Content` |
 
 Store keys in a **Postgres table** with the response body and a TTL, written in the same transaction as the work. Redis is not in the default stack — do not introduce it for this.
 
@@ -36,13 +37,14 @@ The key belongs to the user's *intent*, not the network request: it is generated
 {
   "type": "https://api.example.com/errors/out-of-credit",
   "title": "Insufficient credit",
-  "status": 403,
+  "status": 422,
   "detail": "Your balance is 30, but that costs 50.",
   "instance": "/accounts/12345"
 }
 ```
 
 - Map domain errors to problem types in one `@RestControllerAdvice` at the adapter.
+- `400` for malformed input, `422` for a broken domain rule, `404` for a resource the caller may not see, `403` for a forbidden action on a visible one.
 - `type` is a stable URI and part of the contract — clients branch on it.
 - Never expose stack traces, SQL or framework exceptions in `detail`.
 

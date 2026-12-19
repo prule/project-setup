@@ -10,7 +10,7 @@ description: >
 
 E2E tests use **Serenity/JS** (`@serenity-js/*`) for the Screenplay pattern. Not `@testla/screenplay`, not raw Playwright page objects.
 
-Full reasoning: `docs/constitution/patterns/screenplay.md`.
+The rule: `docs/rules/rules/testing.md`.
 
 ## 1. Why Screenplay over Page Objects
 Screenplay decouples the *intent* of the test ("the user bookmarks an entry") from the *mechanics* ("click `#bm-btn`"). Page objects grow into large classes mixing locators, navigation and business logic, and are organised around pages, so a journey crossing five pages gets stitched together in the test. Screenplay composes tasks instead, so a UI change touches one interaction rather than every test that walked through it.

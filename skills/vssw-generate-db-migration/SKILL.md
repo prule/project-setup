@@ -9,7 +9,7 @@ description: >
 
 # Generate DB Migration Skill
 
-Full rules: `docs/constitution/technologies/supabase.md` and `docs/constitution/technologies/spring-boot-kotlin.md`.
+Full rules: `docs/rules/rules/data.md` and, for Row Level Security, `docs/rules/rules/security.md`.
 
 ## 1. Find the stack first
 
@@ -26,7 +26,7 @@ Neither: ask. Never write Flyway files in a Supabase project, or the reverse.
 - `DEFAULT now()` sets `updated_at` only on insert. Say what keeps it current: a `BEFORE UPDATE` trigger (Supabase), or the repository setting it on save (Spring).
 
 ## 3. Supabase: Row Level Security in the same migration
-Every new table enables RLS and gets its policies in the migration that creates it — never "later". This is the whole security model (`docs/constitution/principles/least-privilege.md`).
+Every new table enables RLS and gets its policies in the migration that creates it — never "later". This is the whole security model (`docs/rules/rules/security.md`).
 
 ```sql
 alter table public.notes enable row level security;

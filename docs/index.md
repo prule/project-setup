@@ -1,6 +1,6 @@
 # Software Development Preferences & Guidelines
 
-This is the entry point to the engineering playbook. **How code is built** — the stack, architecture, testing, formatting and quality gates — is defined once, in the [engineering constitution](./constitution/README.md) ([ADR 0001](./adr/0001-playbook-defers-to-the-engineering-constitution.md)). This page covers what the Playbook owns: how work is released, deployed and run.
+This is the entry point to the engineering playbook. **How code is built** — the stack, architecture, testing, formatting and quality gates — is defined once, in the [engineering rules](https://github.com/prule/engineering-rules) that each project loads ([ADR 0002](./adr/0002-projects-load-the-engineering-rules.md)). The [engineering constitution](./constitution/README.md) pages on this site are the longer background; where they differ, the rules win. This page covers what the Playbook owns: how work is released, deployed and run.
 
 ### 📚 Engineering Playbook Index
 For deep-dives into specific topics and conventions, please refer to our dedicated guides:
