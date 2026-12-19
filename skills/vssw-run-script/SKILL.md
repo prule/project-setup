@@ -28,7 +28,7 @@ test -x ./run && ./run help
 Project-specific tasks that `./run help` lists, such as `mocks` or `deploy`, work the same way.
 
 ## 3. Missing `./run` or a missing task
-Say so, use the command from `CLAUDE.md` for now, and offer to add the task from the template in `technologies/run-script.md`. Do not add it unasked.
+Say so, use the command from `CLAUDE.md` for now, and offer to add the task, modelled on `docs/rules/run`. Do not add it unasked.
 
 ## Smells
 `pnpm install` or `./gradlew test` typed by hand where `./run` has the task, a non-standard name such as `./run serve` or `./run check`, a `./run` task that `CLAUDE.md` doesn't mention.
