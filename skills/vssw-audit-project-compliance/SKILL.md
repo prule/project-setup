@@ -13,67 +13,67 @@ Run all three phases before prompting the user for anything.
 
 ## Phase 1: Detect the project
 
-- **Frontend** — `package.json` with React/Vite.
-- **Backend (Spring)** — Kotlin/Gradle files.
-- **Backend (Supabase)** — a `supabase/` folder (the rules' default backend).
-- **Monorepo** — more than one of these.
+| The repo has | Read, besides `core.md`, `security.md`, `testing.md` and `docs.md` |
+|---|---|
+| `package.json` with React/Vite | `web.md`, `operations.md`, `subsystems.md`, `app.md` |
+| Kotlin or Java with Gradle | `jvm.md`, `operations.md`, `subsystems.md` |
+| `supabase/`, Flyway or any other database | `data.md` |
+| `pyproject.toml` or Python scripts | `python.md` |
+| `Package.swift` | `swift.md`, `app.md` |
+| Electron in `package.json` | `electron.md`, `web.md`, `app.md` |
+| a new project, or an offline-first web app | `stack.md` |
 
-Then read the files in `docs/rules/rules/` that apply (the table in `docs/rules/README.md` says which), and the project's `CLAUDE.md`. Where a criterion below and the rules differ, the rules win. A project may record a **deliberate deviation** — in `CLAUDE.md`, `openspec/config.yaml`, or an ADR under `docs/adr/`. A recorded deviation is **compliant**: report it as ⚠️ *recorded*, not ❌. Only unrecorded departures are failures.
+The files are in `docs/rules/rules/`; if the table in `docs/rules/README.md` differs, it wins. If `docs/rules/` is missing or out of date, read the files from [prule/engineering-rules](https://github.com/prule/engineering-rules) and report the vendored copy as a ❌. Then read the project's `CLAUDE.md` and its ADRs.
+
+A **deliberate deviation** is compliant when an ADR under `docs/adr/` records it: report it as ⚠️ *recorded*. One recorded only in `CLAUDE.md` or `openspec/config.yaml` is also ⚠️, with "write the ADR" as its fix. Only unrecorded departures are ❌.
 
 ## Phase 2: Scan
 
-### Engineering rules
-1. Is `docs/rules/` vendored (git subtree), and does `CLAUDE.md` import every file that applies (`@docs/rules/rules/core.md`)? A `docs/constitution/` folder is the old principles: a ❌, replace it.
-2. Does `CLAUDE.md` state that the vendored copy must never be edited locally?
-3. Is `docs/rules/` **unmodified** vs upstream? (`git log --oneline -- docs/rules` should show only subtree commits.)
-4. Is it excluded from the formatter, the linter and Renovate?
+**Every bullet in each file you read is a criterion.** Go file by file, and skip a bullet only when its own condition ("in a repo that ships releases", "with a Spring Boot backend") is not met. Bullets about how to carry out a change ("Every change" in `core.md`) are not audited, except those the repo's history or configuration shows.
 
-### Global
-5. **Git hooks** — with a `package.json`: Husky (`.husky/pre-commit` running lint-staged, a `"prepare": "husky"` script, both pinned). JVM-only: `.githooks/pre-commit`, executable, with `core.hooksPath` registered (a Gradle task, `./run setup`, or a documented per-clone step). A `package.json` that exists only to run Husky is a ❌.
-6. Does the hook format **only staged files** (lint-staged, or the staged list), and avoid `git add .`? In a monorepo, is the Gradle entry in lint-staged a function, so no file names reach Gradle?
-7. **CI** — does `.github/workflows` run format, lint, typecheck and tests? *(The hook is convenience; CI is enforcement — `--no-verify` exists.)*
-8. **Specs** — does `openspec/` exist, and does `config.yaml` have a `context` block that points at the rules rather than restating the stack? Any `<placeholders>` left unfilled?
-9. **Decisions** — does `docs/adr/` exist for anything costly to reverse?
+The list below says how to check the ones that are easy to miss or to pass wrongly. It does not replace the rules; where they differ, the rules win.
 
-### Frontend
-10. **pnpm** — `pnpm-lock.yaml` present, and no `package-lock.json` or `yarn.lock`.
-11. **Versions pinned** — `.node-version` **and** `packageManager` in `package.json`. Both, exactly.
-12. **Formatter and linter** — Prettier, and oxlint with its `correctness` rules and the React hooks rules as errors (`web.md`). ESLint only as a recorded deviation, and then with `eslint-config-prettier` last.
-13. **TypeScript** — `strict: true`; grep for `any`, `@ts-ignore`, `as unknown as`.
-14. **PWA** — manifest, maskable icon, service worker, offline fallback.
-15. **E2E** — Playwright using **Serenity/JS** Screenplay; no `page.` calls in specs.
-16. **Accessibility** (`web.md`) — native elements over `div` buttons, every input labelled, an automated axe check (`@axe-core/playwright`) in the e2e journeys.
-17. **Resilience** (`operations.md`, `web.md`) — an error boundary around each major region, retries on `GET` (a mutation only with its `Idempotency-Key`), and loading / empty / error states on data views.
-18. **Localization** (`core.md`) — times stored in UTC, money as integer minor units, user-facing strings not concatenated from fragments.
+### Vendored rules
+1. `docs/rules/` is a git subtree, and `CLAUDE.md` imports every file that applies (`@docs/rules/rules/core.md`) and says never to edit the copy. A `docs/constitution/` folder is the old principles: a ❌, replace it.
+2. It is **unmodified** vs upstream: `git log --oneline -- docs/rules` shows only subtree commits.
+3. It is excluded from the formatters, the linter, duplication checks and Renovate.
 
-### Backend (Supabase) (`security.md`, `data.md`)
-19. **Row Level Security** — every table in `supabase/migrations/` has `enable row level security` and at least one policy, in the migration that creates it. A table without it is a data-exposure ❌, ranked first.
-20. **Schema in the repo** — every schema change is a migration file; no drift between `supabase db diff` and the migrations (run it if the local stack is up, else say so under *not checked*).
-21. **Keys** — no `service_role` key in frontend code or committed `.env` files.
+### Every repo (`core.md`, `security.md`, `docs.md`)
+4. **`./run`** — executable, `set -euo pipefail`, shellcheck-clean, with `setup`, `dev`, `build`, `test` and `verify`. Each calls the build tool's own task. Run `CI=true ./run verify`: it passes, and `git status` shows no change.
+5. **Hooks** — with a `package.json`: Husky, with lint-staged in `.husky/pre-commit`. Otherwise `.githooks/`, executable and registered by `./run setup`. Either way pre-commit formats **only staged files**, and pre-push runs `./run verify`. A `package.json` that exists only to run Husky is a ❌.
+6. **CI** — calls `./run verify`, not the tools directly; Actions are pinned by digest; the stack's audit command fails on a high or critical vulnerability.
+7. **Lint** — correctness rules, each an error or off; a warning is a ❌. Grep `NOSONAR`, `oxlint-disable`, `eslint-disable`, `@Suppress`, `noqa`, `type: ignore`, `@ts-ignore`, `swift-format-ignore`: each needs a reason on the same line. Duplication fails the build in a JVM or web repo.
+8. **SonarQube** — `sonar-project.properties` names sources, tests and the coverage report, and the test run really writes that report. Run `sonar-check`. Not for Swift. If the server is down, say so under *not checked*.
+9. **Versions** — every dependency is exact, with no `^`, `~` or `+`; the tool version files are committed; `renovate.json` extends `github>prule/renovate-config` or its `:node` or `:java` preset.
+10. **Secrets** — no `.env` is committed, `.env.example` lists every variable, and push protection is on: `gh api repos/<owner>/<repo> --jq .security_and_analysis`.
+11. **Releases** — a repo that ships releases has release-please in CI and no hand-edited `CHANGELOG.md`.
+12. **Docs** — `CLAUDE.md` is under 50 lines, every command in it works, and it does not restate the rules. With `openspec/`: CI runs `openspec validate --strict`, `config.yaml` points at the rules, and no `<placeholders>` are left.
+13. **Subsystems** — a service or web app has `docs/subsystems.md`, linked from `CLAUDE.md`. Grep for the same thing built twice, such as a retry loop or an `Idempotency-Key` check inside a handler.
 
-### Backend (Spring)
-22. **Ports and adapters** — does `domain`/`application` import from `adapters`, `config`, or Spring? Is there an **ArchUnit test** enforcing it?
-23. **Contract first** — is `openapi.yaml` the source, with generated server interfaces? (A spec generated *from* annotations is a ❌.)
-24. **Persistence** — jOOQ, Flyway forward-only, **no edited migrations**.
-25. **Tests** — Testcontainers against real Postgres, **not H2**. Slices (`@JooqTest`, `@WebMvcTest`) rather than `@SpringBootTest` everywhere.
-26. **API** — RFC 9457 Problem Details, HATEOAS `_links`, pagination on every collection, an `Idempotency-Key` on every POST unless a repeat is harmless, `ETag` with `If-Match` on updates.
-27. **Operations** — Actuator readiness/liveness, timeouts on every outbound call, secrets from the environment and not in `application.yml`.
+### Web
+14. **pnpm** — no `package-lock.json` or `yarn.lock`; `.node-version` **and** `packageManager`, both exact.
+15. **TypeScript** — `strict` and `noUncheckedIndexedAccess` in the config the compiler uses; grep `any` and `as unknown as`.
+16. **E2E** — **Serenity/JS** Screenplay; no `page.` calls in specs; every journey runs `@axe-core/playwright` with all its rules, not only contrast.
+17. **PWA** — the service worker does not cache authenticated API responses, and a test covers the update prompt.
 
-### Quality gates (`core.md`)
-Skip 29–30 for a repo with no application code (a blog, a docs site) only if that is recorded.
+### Supabase
+18. **Row Level Security** — every table in `supabase/migrations/` enables it and gets a policy in the migration that creates it, with a test per policy. A table without it is a data-exposure ❌, ranked first.
+19. **Schema in the repo** — no drift between `supabase db diff` and the migrations (run it if the local stack is up, else say so under *not checked*). CI runs `supabase gen types typescript`.
+20. **Keys** — no `service_role` key in frontend code or version control.
 
-28. **Lint in CI** — oxlint (frontend) or detekt (backend) runs in `.github/workflows` and in `CLAUDE.md`'s done-check. Run it: any warning left must be a planned change, not drift.
-29. **Coverage report** — a script writes lcov (`vitest run --coverage`) or JaCoCo XML, and `coverage/` (or the build dir) is git-ignored.
-30. **SonarQube** — a root `sonar-project.properties` names sources, tests and the coverage report path; `sonar-check` is the last item of `CLAUDE.md`'s done-check, after the coverage run; and the project has a baseline on the server (`curl -su "$(cat ~/.config/sonar/token):" "localhost:9000/api/projects/search?projects=<key>"` returns it). Server down or no token: say so under *not checked*.
-31. **Suppressions** — grep `NOSONAR`, `oxlint-disable`, `eslint-disable`, `@Suppress`: each needs a reason on the same line.
-32. **Renovate** — `renovate.json` extends `github>prule/renovate-config` (or its `:node` or `:java` preset); dependencies are exact, not ranges.
+### JVM
+21. **Boundaries** — an **ArchUnit test** keeps Spring, Jakarta and Jackson out of `domain`, and keeps subsystem tables and headers inside their own package.
+22. **Contract first** — server interfaces are generated from `openapi.yaml`; CI runs Spectral and oasdiff and fails when regenerating gives a diff. A spec generated *from* annotations is a ❌.
+23. **Migrations** — `git log --diff-filter=M --oneline -- '**/db/migration/*'` is empty: an edited migration is a ❌.
+24. **Tests** — Testcontainers with real Postgres, **not H2**; one `@SpringBootTest` smoke test, slices for the rest.
+25. **Authorisation** — every use case has `@PreAuthorize` or an explicit check, and a test that a caller without the permission is refused.
 
 ## Phase 3: Report
 
 Write `project_audit_report.md`:
 
-- ✅ / ⚠️ *recorded deviation* / ❌ per criterion, grouped by the sections above.
+- ✅ / ⚠️ *recorded deviation* / ❌ per criterion, grouped by rules file. Quote the rule's first words, so that each line can be traced to it.
 - **Order the ❌s by consequence, not by list position.** An unrecorded security or data-loss gap (secrets committed, no RLS, an edited migration, a retried payment that double-charges) outranks a missing config file.
-- For each ❌, give the exact command or skill that fixes it — e.g. *"run the `vssw-setup-git-hooks` skill"*, *"run `pnpm add -D prettier`"*.
+- For each ❌, give the exact command or skill that fixes it — e.g. *"run the `vssw-setup-git-hooks` skill"*, *"run `pnpm add -D -E prettier`"*.
 - For each ⚠️, name where the deviation is recorded so the user can confirm it still holds.
 - State what you could **not** check and why. A criterion you skipped is not a pass.

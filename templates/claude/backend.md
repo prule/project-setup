@@ -32,12 +32,16 @@ is specific to *this* service.
 ## Commands
 
 ```bash
-./gradlew build                   # <verify before committing this file>
-./gradlew spotlessApply           # format
-./gradlew detekt                  # lint
-./gradlew test jacocoTestReport   # tests, with the coverage report sonar-check reads
-sonar-check                       # last: the SonarQube quality gate (core.md)
+./run setup       # <verify every command before committing this file>
+./run dev
+./run build
+./run test        # format and fix, lint, unit tests
+./run verify      # the done-check
+sonar-check       # last: the SonarQube quality gate (core.md)
 ```
+
+Shared parts (idempotency, error mapping, the API client) are listed in `docs/subsystems.md`.
+Read it before building one.
 
 ## Gotchas
 

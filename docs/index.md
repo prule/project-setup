@@ -39,7 +39,7 @@ The constitution's [technologies decision tree](./constitution/technologies/READ
 
 Every change passes the [quality gates](./constitution/technologies/quality-gates.md): format, lint, types, tests with coverage, SonarQube via `sonar-check`, and Renovate for dependencies.
 
-Code is formatted on commit — by **Husky** and **lint-staged** in a repo with a `package.json`, or by a native Git hook (`core.hooksPath`) in a JVM-only repo — set up with the `vssw-setup-git-hooks` skill, and checked again in CI. The formatters are in [Code Formatting](./constitution/technologies/formatting.md).
+Code is formatted on commit, and `./run verify` runs on push — by **Husky** and **lint-staged** in a repo with a `package.json`, or by native Git hooks (`core.hooksPath`) in any other repo — set up with the `vssw-setup-git-hooks` skill. CI runs `./run verify` again. The formatters are in [Code Formatting](./constitution/technologies/formatting.md).
 
 ---
 
@@ -90,4 +90,4 @@ Logging, tracing, metrics and health checks for a service are in [Spring Boot Op
 ## 8. Developer Experience (DX)
 
 ### Project commands
-The project's `CLAUDE.md` lists the exact commands to set up, run, test and build it, and every one of them has been run. Every repository wraps them in a `./run` script at its root with the standard tasks `setup`, `dev`, `build`, `test` and `verify` (the constitution's `technologies/run-script.md`); use it rather than the tools it wraps (the `vssw-run-script` skill).
+The project's `CLAUDE.md` lists the exact commands to set up, run, test and build it, and every one of them has been run. Every repository wraps them in a `./run` script at its root with the standard tasks `setup`, `dev`, `build`, `test` and `verify` (`core.md` in the engineering rules); use it rather than the tools it wraps (the `vssw-run-script` skill).

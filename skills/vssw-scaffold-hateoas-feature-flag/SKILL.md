@@ -36,7 +36,7 @@ Hiding the link does not stop a caller who guesses the URL. When the flag is off
 Backend: flag on → the link is present and the endpoint works; flag off → the link is absent and the endpoint returns 404. Component: no link, no button.
 
 ## When not to use this
-- **No Spring REST backend** (a Supabase or local-first app): there are no `_links` to carry the flag. Use the platform's own mechanism, recorded as a deviation.
+- **No Spring REST backend** (a Supabase or local-first app): there are no `_links` to carry the flag. Use the platform's own mechanism, recorded as a deviation in an ADR.
 - **A flag that is not about one resource** (a new navigation bar, a redesign): put the link on the API's root resource (`GET /`), which the app loads at start-up — still a link, still evaluated by the backend.
 
 ## Smells

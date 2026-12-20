@@ -2,8 +2,8 @@
 name: vssw-bootstrap-project
 description: >
   Bootstraps a new project from an empty folder: git, OpenSpec, the engineering
-  rules vendored as a git subtree, a wired openspec/config.yaml, and a
-  CLAUDE.md. Use whenever asked to start, scaffold, bootstrap or set up a new
+  rules vendored as a git subtree, a wired openspec/config.yaml, a CLAUDE.md,
+  and the ./run script, hooks and CI that every repo needs. Use whenever asked to start, scaffold, bootstrap or set up a new
   project, to initialise OpenSpec in a project, or to pull in the engineering rules,
   constitution or standards.
 ---
@@ -56,8 +56,6 @@ schema: spec-driven
 context: |
   Conventions: follow the rules in `docs/rules/rules/` that `CLAUDE.md` loads. This
   block adds only what is specific to this product.
-  (Restated because it is critical and easily got wrong: pnpm for everything —
-  never npm or yarn.)
 
   Product: <one paragraph — what it is, who it is for, what problem it solves>
 
@@ -68,7 +66,7 @@ context: |
   - <entity: { field, field }>
 
   Deliberate exceptions to the rules:
-  - <none yet — record each departure, why, and the file it departs from>
+  - <none yet — cite the ADR for each>
 
 rules:
   proposal:
@@ -79,9 +77,42 @@ rules:
 
 **Fill in every `<placeholder>` by asking the user.** Never leave them in the file — an unfilled placeholder is injected into every artefact from then on. Delete `rules:` entirely rather than shipping placeholder rules.
 
-## 5. Write `CLAUDE.md`
+## 5. Stack and tooling
 
-Keep it under ~50 lines; it loads on every task. Only commands you have actually run.
+Scaffold per `docs/rules/rules/stack.md`, which picks the stack, and the `## Tools` section of each stack file, which names the tool for each role. Pin every version exactly, to the newest release looked up now, never from memory.
+
+Every repo needs the files under "Every repo" in `core.md`:
+
+- `./run`, executable, with `setup`, `dev`, `build`, `test` and `verify`: copy the shape of `docs/rules/run`, and call the stack's own build tool
+- `.editorconfig`, `.gitignore`, and a `README.md` that fits one screen
+- `sonar-project.properties` naming sources, tests and the coverage report (not for Swift)
+- `renovate.json` extending the shared preset, with the vendored copy left alone:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>prule/renovate-config:node"],
+  "packageRules": [{ "matchFileNames": ["docs/rules/**"], "enabled": false }]
+}
+```
+
+Use `:java` for a JVM repo, both for a monorepo, and no suffix for anything else.
+
+Add these where they apply:
+
+- `.env.example` with a placeholder for every variable, when the app reads any
+- `docs/subsystems.md`, for a service or web app: a heading and "None yet"
+- release-please in CI, only when the repo ships releases
+
+**The vendored copy must never be reformatted or linted.** Exclude `docs/rules/` from each tool that would reach it: `.prettierignore`, oxlint's `ignorePatterns`, jscpd's `ignore`, Spotless's `targetExclude`, ruff's `extend-exclude`, and the file list passed to `mdformat`.
+
+Then set up the hooks and CI with the **vssw-setup-git-hooks** skill. CI runs `./run setup` and `./run verify`, with Actions pinned by digest. Make `./run verify` cover the stack's audit command (`security.md`) and `openspec validate --all --strict`.
+
+When the GitHub repo exists, secret scanning with push protection must be on. Changing it is the user's call: ask, then set it under Settings → Advanced Security.
+
+## 6. Write `CLAUDE.md`
+
+Keep it under 50 lines; it loads on every task. Never restate a rule in it. Only commands you have actually run.
 
 ```markdown
 # <Project>
@@ -91,7 +122,11 @@ Keep it under ~50 lines; it loads on every task. Only commands you have actually
 ## Commands
 
 ​```bash
-<verified command>   # what it does
+./run setup    # install the pinned tools, register the hooks
+./run dev
+./run build
+./run test     # format and fix, lint, unit tests
+./run verify   # the done-check, then sonar-check
 ​```
 
 ## Conventions
@@ -108,6 +143,8 @@ Follow the engineering rules, loaded here from `docs/rules/`. Say so before devi
 `docs/rules/` is vendored from github.com/prule/engineering-rules — **never edit
 it here.** Change it upstream and pull.
 
+For a service or web app: shared parts are listed in [docs/subsystems.md](docs/subsystems.md). Read it before building one.
+
 ## Specs
 
 `openspec/` holds the specs and change proposals. Behaviour is specified before
@@ -115,21 +152,8 @@ it is implemented — see `docs.md` in the rules.
 
 ## Deviations from the rules
 
-None yet. Record each one here and in `openspec/config.yaml`, with an ADR under
-`docs/adr/` for anything costly to reverse.
+None yet. Each one gets an ADR under `docs/adr/`, linked here.
 ```
-
-## 6. Stack and tooling
-
-Scaffold per `docs/rules/rules/stack.md`, which picks the stack, and the `## Tools` section of each stack file. For anything Node or browser:
-
-- `.node-version` pinned to an exact version (fnm reads it)
-- Node pinned exactly in `.node-version`, and pnpm via `packageManager` in `package.json` — never npm or yarn
-- Prettier, and oxlint with its `correctness` rules and the React hooks rules as errors — see `docs/rules/rules/web.md` and `core.md` for the full set (coverage, duplication, `sonar-check`, Renovate)
-- Add `docs/rules/` to `.prettierignore` and oxlint's `ignorePatterns` (ruff's `extend-exclude` in a Python repo) — **the vendored copy must never be reformatted or linted**
-- Stop Renovate updating the vendored copy. In `renovate.json`: `"packageRules": [{ "matchFileNames": ["docs/rules/**"], "enabled": false }]`
-
-Then set up formatting on commit with the **vssw-setup-git-hooks** skill, and add a CI workflow running format, lint, typecheck and tests. The hook is convenience; CI is enforcement.
 
 ## 7. Commit
 
@@ -143,6 +167,9 @@ git commit -m "chore: bootstrap project with OpenSpec and the engineering rules"
 - [ ] `git log` shows the initial commit plus the subtree commits
 - [ ] `docs/rules/rules/core.md` exists, and `CLAUDE.md` imports every rules file that applies
 - [ ] `openspec/config.yaml` parses and has **no `<placeholders>` left**
-- [ ] `CLAUDE.md` exists, and every command in it has been run
-- [ ] `docs/rules/` is excluded from the formatter, the linter and Renovate
+- [ ] `CLAUDE.md` exists, is under 50 lines, and every command in it has been run
+- [ ] `./run verify` passes, also with `CI=true`, and changes no file; then `sonar-check` passes
+- [ ] A commit runs the formatter, and a push runs `./run verify`
+- [ ] `docs/rules/` is excluded from the formatters, the linter, duplication checks and Renovate
+- [ ] Push protection is on, or the user knows it is still to do
 - [ ] The user has confirmed the product description you wrote

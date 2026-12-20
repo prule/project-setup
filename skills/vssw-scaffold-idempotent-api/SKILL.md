@@ -10,11 +10,11 @@ description: >
 
 House REST conventions. Full rules: `docs/rules/rules/jvm.md`. Idempotency, error mapping and links are subsystems: read `docs/rules/rules/subsystems.md`, and use the project's existing one (`docs/subsystems.md`) before building.
 
-**Contract first.** Write or update `openapi.yaml` before the code, generate the server interface, then implement it. Never annotate a controller and let a spec fall out of it.
+**Contract first.** Write or update `openapi.yaml` before the code, generate the server interface, then implement it. Commit the generated code; CI regenerates it and fails on a diff, lints the contract with Spectral and diffs it with oasdiff. The version is in the path (`/api/v1`), and a breaking change is a new version. Never annotate a controller and let a spec fall out of it.
 
 ## 1. Idempotency keys — every POST
 
-`PUT` and `DELETE` are idempotent by definition, and `GET` is safe. **Only `POST` needs a key**, and every `POST` takes one unless a repeat is harmless; then mark it `x-idempotency-exempt` with the reason in `openapi.yaml`. Updates are protected by `ETag` and `If-Match` instead (`412` when it does not match). Do not put an `Idempotency-Key` requirement on `PUT`/`PATCH` — it is ceremony that buys nothing.
+`PUT` and `DELETE` are idempotent by definition, and `GET` is safe. **Only `POST` needs a key**, and every `POST` takes one unless a repeat is harmless; then mark it `x-idempotency-exempt` with the reason in `openapi.yaml`. Updates are protected by `ETag` and `If-Match` instead: the aggregate's table has a `version` column, checked and incremented on each update, `GET` returns it as the `ETag`, and an update without a matching `If-Match` gets `412`. Do not put an `Idempotency-Key` requirement on `PUT`/`PATCH` — it is ceremony that buys nothing.
 
 Client sends `Idempotency-Key: <uuid>`. Server behaviour:
 
@@ -39,7 +39,7 @@ The key belongs to the user's *intent*, not the network request: it is generated
   "title": "Insufficient credit",
   "status": 422,
   "detail": "Your balance is 30, but that costs 50.",
-  "instance": "/accounts/12345"
+  "instance": "/api/v1/accounts/12345"
 }
 ```
 
@@ -54,17 +54,21 @@ Responses carry `_links` for what the caller may do next, **given the resource's
 
 ```json
 { "id": "123", "status": "PENDING",
-  "_links": { "self": { "href": "/orders/123" },
-              "cancel": { "href": "/orders/123/cancel" } } }
+  "_links": { "self": { "href": "/api/v1/orders/123" },
+              "cancel": { "href": "/api/v1/orders/123/cancel" } } }
 ```
 
 Build links with Spring HATEOAS (`EntityModel`, `linkTo`), never by concatenating URL strings.
 
 ## 4. Also enforce
 - Validate request DTOs at the boundary with `jakarta.validation`; domain types validate in their own constructors.
-- Never return an unbounded collection — paginate, cap the page size, include totals.
-- Resources are nouns: `POST /orders`, not `POST /createOrder`.
+- Authorise every use case with `@PreAuthorize` or an explicit check, and test that a caller without the permission gets `403`, or `404` for a resource they may not see.
+- Never return an unbounded collection — paginate with `page`, a capped `size` and `sort` (`sort=-createdAt`); return total items and pages, with `next` and `prev` in `_links`.
+- Resources are nouns: `POST /api/v1/orders`, not `POST /createOrder`.
 - Controllers map DTOs to domain types and delegate. No business logic, and never expose a domain entity directly as JSON.
+
+## 5. Test
+Replay a key and get the stored response, reuse it with a different body (`422`), send a stale `If-Match` (`412`), and call without the permission. Use Testcontainers with real Postgres.
 
 ## Smells
 `Idempotency-Key` demanded on a `PUT`, RFC 7807 cited, a bespoke `{"error": "..."}` shape, Redis added solely for idempotency, a retried payment charging twice, a `cancel` link the caller cannot use, an unpaginated list endpoint.

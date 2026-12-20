@@ -23,6 +23,10 @@ Neither: ask. Never write Flyway files in a Supabase project, or the reverse.
 ## 2. Naming and standard columns
 - Tables `snake_case` and plural (`user_accounts`); columns `snake_case`.
 - Every new table: `id UUID PRIMARY KEY DEFAULT gen_random_uuid()`, `created_at TIMESTAMPTZ NOT NULL DEFAULT now()`, `updated_at TIMESTAMPTZ NOT NULL DEFAULT now()`.
+- An offline-first app's client generates the `id` as a UUIDv7 and sends it; the default is only a fallback.
+- A table for an aggregate behind a Spring REST API also has `version BIGINT NOT NULL DEFAULT 0`, checked and incremented on each update (the `ETag`).
+- Give every column its real constraints: `NOT NULL`, foreign keys, `CHECK`, `UNIQUE`. Index every foreign key and every column a query filters or sorts on.
+- Money is an integer in minor units or `NUMERIC`, never a float, with its currency in a column beside it. A date with no time is `DATE`.
 - `DEFAULT now()` sets `updated_at` only on insert. Say what keeps it current: a `BEFORE UPDATE` trigger (Supabase), or the repository setting it on save (Spring).
 
 ## 3. Supabase: Row Level Security in the same migration
@@ -34,6 +38,8 @@ create policy "owners read their notes" on public.notes
   for select using (auth.uid() = owner_id);
 ```
 
+Write a test per policy proving another user cannot read or write the row.
+
 Schema changes only ever go through migration files, never the dashboard.
 
 ## 4. Zero downtime: expand, then contract
@@ -44,8 +50,13 @@ The old code keeps running while the migration applies, so a migration must work
 - **Add an index on a live table:** `CREATE INDEX CONCURRENTLY`. It cannot run in a transaction: in Flyway, put it alone in a migration with `-- flyway:executeInTransaction=false` on line 1; in Supabase, alone in its own migration file.
 - **Add a foreign key or check:** `ADD CONSTRAINT … NOT VALID`, then `VALIDATE CONSTRAINT` in a later migration, so the table is not locked while every row is checked.
 
-## 5. Migrations are immutable
+## 5. Permissions and generated code
+- The migration runs as its own user. Grant the app's user only the tables and verbs it uses; it never runs DDL.
+- Regenerate and commit in the same change: `supabase gen types typescript` for Supabase, the jOOQ classes for Flyway if the project commits them.
+- CI applies migrations. Never run one by hand against a shared environment.
+
+## 6. Migrations are immutable
 Never edit a migration that has been merged or applied: Flyway checksums it and Supabase records it, so an edit breaks every environment that ran it. Correct a mistake with a new migration. Forward-only: no undo scripts.
 
 ## Smells
-A Flyway file under `supabase/`, a table without `enable row level security`, `DROP COLUMN` in the same release as the code change, `CREATE INDEX` without `CONCURRENTLY` on a populated table, an edited applied migration, `updated_at` that never changes.
+A foreign key with no index, a Flyway file under `supabase/`, a table without `enable row level security`, `DROP COLUMN` in the same release as the code change, `CREATE INDEX` without `CONCURRENTLY` on a populated table, an edited applied migration, `updated_at` that never changes.
