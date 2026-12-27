@@ -26,10 +26,12 @@ The empty commit is **required**: `git subtree add` on a repo with no commits fa
 ## 2. Initialise OpenSpec
 
 ```sh
-openspec init --tools claude --no-animation
+openspec init --scope project --tools claude --no-animation
 ```
 
-Creates `openspec/{specs,changes,config.yaml}` plus `.claude/commands/opsx/` and `.claude/skills/openspec-*`. The generated `config.yaml` is **entirely commented out** — step 4 writes it, it does not edit it.
+Needs OpenSpec 2.1 or newer; an older CLI rejects `--scope`. If it does, ask the user to update OpenSpec, and don't drop the flag: without it, 2.x installs the skills globally instead of in the repo.
+
+Creates `openspec/{specs,changes,config.yaml}` and the skills in `.agents/skills/openspec*`, with links to them in `.claude/skills/`. Commit both. The generated `config.yaml` sets only `schema` and `skillsScope`, and the rest is commented out — step 4 replaces the file and keeps those two lines.
 
 ## 3. Vendor the engineering rules
 
@@ -52,6 +54,7 @@ The `context` block is injected into every artefact the agent creates. It holds 
 
 ```yaml
 schema: spec-driven
+skillsScope: project
 
 context: |
   Conventions: follow the rules in `docs/rules/rules/` that `CLAUDE.md` loads. This
@@ -74,6 +77,8 @@ rules:
   tasks:
     - <what every task list for this product must cover>
 ```
+
+Keep `skillsScope: project`: without it, `openspec update` offers to move the skills out of the repo.
 
 **Fill in every `<placeholder>` by asking the user.** Never leave them in the file — an unfilled placeholder is injected into every artefact from then on. Delete `rules:` entirely rather than shipping placeholder rules.
 
@@ -166,6 +171,7 @@ git commit -m "chore: bootstrap project with OpenSpec and the engineering rules"
 
 - [ ] `git log` shows the initial commit plus the subtree commits
 - [ ] `docs/rules/rules/core.md` exists, and `CLAUDE.md` imports every rules file that applies
+- [ ] `.claude/skills/openspec-propose/SKILL.md` opens, and `openspec/config.yaml` has `skillsScope: project`
 - [ ] `openspec/config.yaml` parses and has **no `<placeholders>` left**
 - [ ] `CLAUDE.md` exists, is under 50 lines, and every command in it has been run
 - [ ] `./run verify` passes, also with `CI=true`, and changes no file; then `sonar-check` passes
