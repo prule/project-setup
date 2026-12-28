@@ -23,9 +23,9 @@ Run all three phases before prompting the user for anything.
 | Electron in `package.json` | `electron.md`, `web.md`, `app.md` |
 | a new project, or an offline-first web app | `stack.md` |
 
-The files are in `docs/rules/rules/`; if the table in `docs/rules/README.md` differs, it wins. If `docs/rules/` is missing or out of date, read the files from [prule/engineering-rules](https://github.com/prule/engineering-rules) and report the vendored copy as a ❌. Then read the project's `CLAUDE.md` and its ADRs.
+The files are in `docs/rules/rules/`; if the table in `docs/rules/README.md` differs, it wins. If `docs/rules/` is missing or out of date, read the files from [prule/engineering-rules](https://github.com/prule/engineering-rules) and report the vendored copy as a ❌. Then read the project's `AGENTS.md`, `CLAUDE.md` and ADRs.
 
-A **deliberate deviation** is compliant when an ADR under `docs/adr/` records it: report it as ⚠️ *recorded*. One recorded only in `CLAUDE.md` or `openspec/config.yaml` is also ⚠️, with "write the ADR" as its fix. Only unrecorded departures are ❌.
+A **deliberate deviation** is compliant when an ADR under `docs/adr/` records it: report it as ⚠️ *recorded*. One recorded only in `AGENTS.md`, `CLAUDE.md` or `openspec/config.yaml` is also ⚠️, with "write the ADR" as its fix. Only unrecorded departures are ❌.
 
 ## Phase 2: Scan
 
@@ -34,7 +34,7 @@ A **deliberate deviation** is compliant when an ADR under `docs/adr/` records it
 The list below says how to check the ones that are easy to miss or to pass wrongly. It does not replace the rules; where they differ, the rules win.
 
 ### Vendored rules
-1. `docs/rules/` is a git subtree, and `CLAUDE.md` imports every file that applies (`@docs/rules/rules/core.md`) and says never to edit the copy. A `docs/constitution/` folder is the old principles: a ❌, replace it.
+1. `docs/rules/` is a git subtree, and `AGENTS.md` lists every file that applies (`@docs/rules/rules/core.md`), tells tools that do not expand `@` lines to read each file, and says never to edit the copy. A `docs/constitution/` folder is the old principles: a ❌, replace it.
 2. It is **unmodified** vs upstream: `git log --oneline -- docs/rules` shows only subtree commits.
 3. It is excluded from the formatters, the linter, duplication checks and Renovate.
 
@@ -47,8 +47,8 @@ The list below says how to check the ones that are easy to miss or to pass wrong
 9. **Versions** — every dependency is exact, with no `^`, `~` or `+`; the tool version files are committed; `renovate.json` extends `github>prule/renovate-config` or its `:node` or `:java` preset.
 10. **Secrets** — no `.env` is committed, `.env.example` lists every variable, and push protection is on: `gh api repos/<owner>/<repo> --jq .security_and_analysis`.
 11. **Releases** — a repo that ships releases has release-please in CI and no hand-edited `CHANGELOG.md`.
-12. **Docs** — `CLAUDE.md` is under 50 lines, every command in it works, and it does not restate the rules. With `openspec/`: CI runs `openspec validate --strict`, `config.yaml` points at the rules, and no `<placeholders>` are left.
-13. **Subsystems** — a service or web app has `docs/subsystems.md`, linked from `CLAUDE.md`. Grep for the same thing built twice, such as a retry loop or an `Idempotency-Key` check inside a handler.
+12. **Docs** — the root `AGENTS.md` is under 50 lines, every command in it works, and it does not restate the rules. `CLAUDE.md` next to it has the line `@AGENTS.md`, outside backticks and code fences, and otherwise only what Claude Code alone needs. A `CLAUDE.md` that holds the instructions itself, a missing `CLAUDE.md`, or the same text in both files is a ❌: move the text to `AGENTS.md` and leave the import. With `openspec/`: CI runs `openspec validate --strict`, `config.yaml` points at the rules, and no `<placeholders>` are left.
+13. **Subsystems** — a service or web app has `docs/subsystems.md`, linked from `AGENTS.md`. Grep for the same thing built twice, such as a retry loop or an `Idempotency-Key` check inside a handler.
 
 ### Web
 14. **pnpm** — no `package-lock.json` or `yarn.lock`; `.node-version` **and** `packageManager`, both exact.

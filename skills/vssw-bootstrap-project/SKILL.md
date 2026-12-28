@@ -2,7 +2,7 @@
 name: vssw-bootstrap-project
 description: >
   Bootstraps a new project from an empty folder: git, OpenSpec, the engineering
-  rules vendored as a git subtree, a wired openspec/config.yaml, a CLAUDE.md,
+  rules vendored as a git subtree, a wired openspec/config.yaml, an AGENTS.md,
   and the ./run script, hooks and CI that every repo needs. Use whenever asked to start, scaffold, bootstrap or set up a new
   project, to initialise OpenSpec in a project, or to pull in the engineering rules,
   constitution or standards.
@@ -39,7 +39,7 @@ Creates `openspec/{specs,changes,config.yaml}` and the skills in `.agents/skills
 git subtree add --prefix docs/rules https://github.com/prule/engineering-rules.git main --squash
 ```
 
-Subtree, not submodule: the files are then always present. A submodule is silently absent after a clone without `--recursive`, so `CLAUDE.md` points at paths that do not exist and the agent proceeds ungoverned while appearing governed.
+Subtree, not submodule: the files are then always present. A submodule is silently absent after a clone without `--recursive`, so `AGENTS.md` points at paths that do not exist and the agent proceeds ungoverned while appearing governed.
 
 Update later with:
 ```sh
@@ -57,7 +57,7 @@ schema: spec-driven
 skillsScope: project
 
 context: |
-  Conventions: follow the rules in `docs/rules/rules/` that `CLAUDE.md` loads. This
+  Conventions: follow the rules in `docs/rules/rules/` that `AGENTS.md` loads. This
   block adds only what is specific to this product.
 
   Product: <one paragraph — what it is, who it is for, what problem it solves>
@@ -115,9 +115,11 @@ Then set up the hooks and CI with the **vssw-setup-git-hooks** skill. CI runs `.
 
 When the GitHub repo exists, secret scanning with push protection must be on. Changing it is the user's call: ask, then set it under Settings → Advanced Security.
 
-## 6. Write `CLAUDE.md`
+## 6. Write `AGENTS.md` and `CLAUDE.md`
 
-Keep it under 50 lines; it loads on every task. Never restate a rule in it. Only commands you have actually run.
+`AGENTS.md` holds the instructions, for every coding agent. `CLAUDE.md` holds the one line `@AGENTS.md`, plus anything only Claude Code needs; create it even with nothing to add, because Claude Code skips `AGENTS.md` when a parent folder has a `CLAUDE.md`.
+
+Keep `AGENTS.md` under 50 lines; it loads on every task. Never restate a rule in it. Only commands you have actually run.
 
 ```markdown
 # <Project>
@@ -137,6 +139,7 @@ Keep it under 50 lines; it loads on every task. Never restate a rule in it. Only
 ## Conventions
 
 Follow the engineering rules, loaded here from `docs/rules/`. Say so before deviating.
+If your tool does not expand the `@` lines below, open and read each of those files before you start.
 
 @docs/rules/rules/core.md
 @docs/rules/rules/security.md
@@ -170,10 +173,10 @@ git commit -m "chore: bootstrap project with OpenSpec and the engineering rules"
 ## Checklist
 
 - [ ] `git log` shows the initial commit plus the subtree commits
-- [ ] `docs/rules/rules/core.md` exists, and `CLAUDE.md` imports every rules file that applies
+- [ ] `docs/rules/rules/core.md` exists, and `AGENTS.md` lists every rules file that applies
 - [ ] `.claude/skills/openspec-propose/SKILL.md` opens, and `openspec/config.yaml` has `skillsScope: project`
 - [ ] `openspec/config.yaml` parses and has **no `<placeholders>` left**
-- [ ] `CLAUDE.md` exists, is under 50 lines, and every command in it has been run
+- [ ] `AGENTS.md` exists, is under 50 lines, and every command in it has been run; `CLAUDE.md` imports it with `@AGENTS.md`
 - [ ] `./run verify` passes, also with `CI=true`, and changes no file; then `sonar-check` passes
 - [ ] A commit runs the formatter, and a push runs `./run verify`
 - [ ] `docs/rules/` is excluded from the formatters, the linter, duplication checks and Renovate

@@ -90,4 +90,4 @@ Logging, tracing, metrics and health checks for a service are in [Spring Boot Op
 ## 8. Developer Experience (DX)
 
 ### Project commands
-The project's `CLAUDE.md` lists the exact commands to set up, run, test and build it, and every one of them has been run. Every repository wraps them in a `./run` script at its root with the standard tasks `setup`, `dev`, `build`, `test` and `verify` (`core.md` in the engineering rules); use it rather than the tools it wraps (the `vssw-run-script` skill).
+The project's `AGENTS.md` lists the exact commands to set up, run, test and build it, and every one of them has been run. Every repository wraps them in a `./run` script at its root with the standard tasks `setup`, `dev`, `build`, `test` and `verify` (`core.md` in the engineering rules); use it rather than the tools it wraps (the `vssw-run-script` skill).

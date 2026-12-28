@@ -1,11 +1,12 @@
 # VSSW Monorepo Context (Full-Stack)
 
-Starting point for a full-stack monorepo's `CLAUDE.md`. Fill the placeholders and delete this line.
+Starting point for a full-stack monorepo's `AGENTS.md`. Fill the placeholders, delete this line, and add a `CLAUDE.md` next to it holding the one line `@AGENTS.md`.
 
 ## Conventions
 
 Follow the engineering rules, vendored at `docs/rules/` and loaded here. Remove a
-line that does not apply (`docs/rules/README.md` says which do).
+line that does not apply (`docs/rules/README.md` says which do). If your tool does not expand the `@` lines
+below, open and read each of those files before you start.
 
 @docs/rules/rules/core.md
 @docs/rules/rules/security.md

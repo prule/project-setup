@@ -62,4 +62,4 @@ To give Claude the perfect foundational knowledge when spinning up a new project
 - `frontend.md` (React/Vite with Local-First IndexedDB/Dexie)
 - `monorepo.md` (Full-Stack with CI/CD & hooks)
 
-Simply upload the relevant template into your Claude Project's Knowledge Base, or drop it into your repository as `.clinerules` / `claude.md`.
+Simply upload the relevant template into your Claude Project's Knowledge Base, or drop it into your repository as `AGENTS.md`, with a `CLAUDE.md` next to it that holds the one line `@AGENTS.md`.

@@ -15,7 +15,7 @@ By installing these skills into your local AI environment, your AI coding assist
 7. **`vssw-audit-project-compliance`**: Audits the project against the [engineering rules](https://github.com/prule/engineering-rules) and Playbook standards, distinguishing recorded deviations from unrecorded ones and ordering failures by consequence.
 8. **`vssw-scaffold-playwright-screenplay-test`**: Scaffolds an end-to-end test using Playwright with the Serenity/JS Screenplay pattern, as required by our [Testing Strategy](constitution/patterns/testing-strategy.md).
 
-9. **`vssw-bootstrap-project`**: Takes an empty folder to a project ready for spec-driven work — git, OpenSpec, the [engineering rules](https://github.com/prule/engineering-rules) vendored as a subtree, a wired `openspec/config.yaml`, a `CLAUDE.md`, and the `./run` script, hooks and CI every repo needs.
+9. **`vssw-bootstrap-project`**: Takes an empty folder to a project ready for spec-driven work — git, OpenSpec, the [engineering rules](https://github.com/prule/engineering-rules) vendored as a subtree, a wired `openspec/config.yaml`, an `AGENTS.md` that `CLAUDE.md` imports, and the `./run` script, hooks and CI every repo needs.
 
 ## Installation
 
