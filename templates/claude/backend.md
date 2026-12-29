@@ -52,4 +52,5 @@ Read it before building one.
 
 Use the installed VSSW skills where they apply: `vssw-scaffold-idempotent-api`,
 `vssw-scaffold-hateoas-feature-flag`, `vssw-generate-db-migration`,
-`vssw-setup-git-hooks`, `vssw-audit-project-compliance`.
+`vssw-setup-git-hooks`, `vssw-audit-project-compliance`,
+`vssw-improve-process`.

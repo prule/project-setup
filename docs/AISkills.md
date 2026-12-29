@@ -16,6 +16,7 @@ By installing these skills into your local AI environment, your AI coding assist
 8. **`vssw-scaffold-playwright-screenplay-test`**: Scaffolds an end-to-end test using Playwright with the Serenity/JS Screenplay pattern, as required by our [Testing Strategy](constitution/patterns/testing-strategy.md).
 
 9. **`vssw-bootstrap-project`**: Takes an empty folder to a project ready for spec-driven work — git, OpenSpec, the [engineering rules](https://github.com/prule/engineering-rules) vendored as a subtree, a wired `openspec/config.yaml`, an `AGENTS.md` that `CLAUDE.md` imports, and the `./run` script, hooks and CI every repo needs.
+10. **`vssw-improve-process`**: Reads the project's retrospectives and code reviews, groups what keeps recurring by cause, and proposes exact edits to the [engineering rules](https://github.com/prule/engineering-rules), the checks or the delivery process. It edits only what you approve.
 
 ## Installation
 
