@@ -54,4 +54,4 @@ Read it before building one.
 Use the installed VSSW skills where they apply:
 `vssw-scaffold-playwright-screenplay-test`, `vssw-integrate-google-form`,
 `vssw-setup-git-hooks`,
-`vssw-audit-project-compliance`.
+`vssw-audit-project-compliance`, `vssw-improve-process`.
