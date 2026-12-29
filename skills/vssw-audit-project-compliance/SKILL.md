@@ -46,7 +46,7 @@ The list below says how to check the ones that are easy to miss or to pass wrong
 8. **SonarQube** — `sonar-project.properties` names sources, tests and the coverage report, and the test run really writes that report. Run `sonar-check`. Not for Swift. If the server is down, say so under *not checked*.
 9. **Versions** — every dependency is exact, with no `^`, `~` or `+`; the tool version files are committed; `renovate.json` extends `github>prule/renovate-config` or its `:node` or `:java` preset.
 10. **Secrets** — no `.env` is committed, `.env.example` lists every variable, and push protection is on: `gh api repos/<owner>/<repo> --jq .security_and_analysis`.
-11. **Releases** — a repo that ships releases has release-please in CI and no hand-edited `CHANGELOG.md`.
+11. **Releases** — a repo that ships releases has release-please in CI and no hand-edited `CHANGELOG.md`. An app with an About item counts as shipping releases, even with no tags yet.
 12. **Docs** — the root `AGENTS.md` is under 50 lines, every command in it works, and it does not restate the rules. `CLAUDE.md` next to it has the line `@AGENTS.md`, outside backticks and code fences, and otherwise only what Claude Code alone needs. A `CLAUDE.md` that holds the instructions itself, a missing `CLAUDE.md`, or the same text in both files is a ❌: move the text to `AGENTS.md` and leave the import. With `openspec/`: CI runs `openspec validate --strict`, `config.yaml` points at the rules, and no `<placeholders>` are left.
 13. **Subsystems** — a service or web app has `docs/subsystems.md`, linked from `AGENTS.md`. Grep for the same thing built twice, such as a retry loop or an `Idempotency-Key` check inside a handler.
 

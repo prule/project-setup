@@ -107,7 +107,7 @@ Add these where they apply:
 
 - `.env.example` with a placeholder for every variable, when the app reads any
 - `docs/subsystems.md`, for a service or web app: a heading and "None yet"
-- release-please in CI, only when the repo ships releases
+- release-please in CI, only when the repo ships releases; an app with an About item does
 
 **The vendored copy must never be reformatted or linted.** Exclude `docs/rules/` from each tool that would reach it: `.prettierignore`, oxlint's `ignorePatterns`, jscpd's `ignore`, Spotless's `targetExclude`, ruff's `extend-exclude`, and the file list passed to `mdformat`.
 
