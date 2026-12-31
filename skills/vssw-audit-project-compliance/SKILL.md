@@ -55,18 +55,19 @@ The list below says how to check the ones that are easy to miss or to pass wrong
 15. **TypeScript** — `strict` and `noUncheckedIndexedAccess` in the config the compiler uses; grep `any` and `as unknown as`.
 16. **E2E** — **Serenity/JS** Screenplay; no `page.` calls in specs; every journey runs `@axe-core/playwright` with all its rules, not only contrast.
 17. **PWA** — the service worker does not cache authenticated API responses, and a test covers the update prompt.
+18. **Version file** — web apps and static sites expose `/version.json`, written at build or deploy time by `docs/rules/scripts/write-version.sh`, served with `Cache-Control: no-cache`, excluded from PWA precaching, and gitignored when written into `public/`.
 
 ### Supabase
-18. **Row Level Security** — every table in `supabase/migrations/` enables it and gets a policy in the migration that creates it, with a test per policy. A table without it is a data-exposure ❌, ranked first.
-19. **Schema in the repo** — no drift between `supabase db diff` and the migrations (run it if the local stack is up, else say so under *not checked*). CI runs `supabase gen types typescript`.
-20. **Keys** — no `service_role` key in frontend code or version control.
+19. **Row Level Security** — every table in `supabase/migrations/` enables it and gets a policy in the migration that creates it, with a test per policy. A table without it is a data-exposure ❌, ranked first.
+20. **Schema in the repo** — no drift between `supabase db diff` and the migrations (run it if the local stack is up, else say so under *not checked*). CI runs `supabase gen types typescript`.
+21. **Keys** — no `service_role` key in frontend code or version control.
 
 ### JVM
-21. **Boundaries** — an **ArchUnit test** keeps Spring, Jakarta and Jackson out of `domain`, and keeps subsystem tables and headers inside their own package.
-22. **Contract first** — server interfaces are generated from `openapi.yaml`; CI runs Spectral and oasdiff and fails when regenerating gives a diff. A spec generated *from* annotations is a ❌.
-23. **Migrations** — `git log --diff-filter=M --oneline -- '**/db/migration/*'` is empty: an edited migration is a ❌.
-24. **Tests** — Testcontainers with real Postgres, **not H2**; one `@SpringBootTest` smoke test, slices for the rest.
-25. **Authorisation** — every use case has `@PreAuthorize` or an explicit check, and a test that a caller without the permission is refused.
+22. **Boundaries** — an **ArchUnit test** keeps Spring, Jakarta and Jackson out of `domain`, and keeps subsystem tables and headers inside their own package.
+23. **Contract first** — server interfaces are generated from `openapi.yaml`; CI runs Spectral and oasdiff and fails when regenerating gives a diff. A spec generated *from* annotations is a ❌.
+24. **Migrations** — `git log --diff-filter=M --oneline -- '**/db/migration/*'` is empty: an edited migration is a ❌.
+25. **Tests** — Testcontainers with real Postgres, **not H2**; one `@SpringBootTest` smoke test, slices for the rest.
+26. **Authorisation** — every use case has `@PreAuthorize` or an explicit check, and a test that a caller without the permission is refused.
 
 ## Phase 3: Report
 
