@@ -1,0 +1,9 @@
+{
+  "name": "The Engineering Playbook",
+  "description": "A comprehensive engineering guide — standardised practices for architecture, coding conventions, deployment and tooling across frontend and backend projects.",
+  "url": "https://prule.github.io/project-setup/",
+  "github": "https://github.com/prule/project-setup",
+  "screenshot": "screenshots/project-setup.webp",
+  "screenshotAlt": "The Engineering Playbook screenshot",
+  "order": 19
+}
