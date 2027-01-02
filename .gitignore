@@ -3,3 +3,6 @@
 site/
 .venv/
 /.mcp.json
+
+# Session event logs; they hold prompt text.
+logs/
